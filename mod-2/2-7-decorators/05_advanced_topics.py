@@ -45,8 +45,7 @@ def seat_label(row, number):
 def requires_paid(method):
     def wrapper(self):
         if self.status != 'paid':
-            print(f'Reservation must be paid in order to use {method.__name__}.')
-            return
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
@@ -69,8 +68,7 @@ def requires_paid(method):
     @wraps(method)                          # copies method's name onto wrapper
     def wrapper(self):
         if self.status != 'paid':
-            print(f'Reservation must be paid in order to use {method.__name__}.')
-            return
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
