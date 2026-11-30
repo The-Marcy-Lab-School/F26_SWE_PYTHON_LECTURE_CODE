@@ -14,14 +14,12 @@ class Reservation:
 
     def pay(self):
         if self._status != 'reserved':
-            print('Reservation must be reserved in order to use pay.')
-            return
+            raise ValueError('Reservation must be reserved in order to use pay.')
         self._status = 'paid'
 
     def check_in(self):
         if self._status != 'paid':
-            print('Reservation must be paid in order to use check_in.')
-            return
+            raise ValueError('Reservation must be paid in order to use check_in.')
         self._status = 'checked_in'
 
     def refund(self):
@@ -29,9 +27,10 @@ class Reservation:
 
 
 maya = Reservation(1001, 'Maya Rodriguez')
-maya.check_in()          # Reservation must be paid in order to use check_in.
 maya.refund()
 print(maya.status)       # refunded
+# maya.check_in()          # crashes on purpose
+# # ValueError: Reservation must be paid in order to use check_in.
 
 
 # # ---------- Q: What is expected about this behavior? What is unexpected? ----------

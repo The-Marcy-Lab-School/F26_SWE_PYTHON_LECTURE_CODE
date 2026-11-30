@@ -5,9 +5,9 @@
 def requires_paid(method):
     def wrapper(self):                      # receives the instance as self, as the method would
         if self.status != 'paid':
+            # refuses: raising ends wrapper, so the method's body never runs
             # method.__name__ is the name of the method being refused, such as 'refund'
-            print(f'Reservation must be paid in order to use {method.__name__}.')
-            return                          # refuses: the method's body never runs
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)                 # allowed: runs the original method
     return wrapper
 
@@ -32,8 +32,7 @@ class Reservation:
 
     def pay(self):
         if self._status != 'reserved':
-            print('Reservation must be reserved in order to use pay.')
-            return
+            raise ValueError('Reservation must be reserved in order to use pay.')
         self._status = 'paid'
 
     @requires_paid      # check_in() runs only when the reservation is paid
@@ -46,12 +45,13 @@ class Reservation:
 
 
 maya = Reservation(1001, 'Maya Rodriguez')
-maya.refund()            # Reservation must be paid in order to use refund.
-print(maya.status)       # reserved
-
 maya.pay()
 maya.refund()
 print(maya.status)       # refunded
+
+jordan = Reservation(1003, 'Jordan Lee')
+# jordan.refund()          # crashes on purpose: jordan has not paid
+# # ValueError: Reservation must be paid in order to use refund.
 
 
 # # ---------- Check for understanding ----------
@@ -60,16 +60,17 @@ print(maya.status)       # refunded
 
 
 # # ---------- Challenge: @requires_reserved ----------
-# # Finish requires_reserved near the top of this file and use it on pay(). These lines print the same
+# # Finish requires_reserved near the top of this file and use it on pay(). These lines show the same
 # # thing before and after your change, because pay() refuses by hand until you replace its guard clause.
 
 sam = Reservation(1002, 'Sam Lee')
 sam.pay()
-# sam.pay()                # Reservation must be reserved in order to use pay.
 # print(sam.status)        # paid
+# # sam.pay()                # crashes on purpose
+# # # ValueError: Reservation must be reserved in order to use pay.
 
 
 # # ---------- Check for understanding ----------
 # # Open src/reservation.py in the case study. Which methods does each decorator guard?
 # # Suppose reservation #1005 is reserved and the program calls its refund() method. What does the program
-# # print, what happens to the status, and why does the message use method.__name__ instead of the word refund?
+# # raise, what happens to the status, and why does the message use method.__name__ instead of the word refund?

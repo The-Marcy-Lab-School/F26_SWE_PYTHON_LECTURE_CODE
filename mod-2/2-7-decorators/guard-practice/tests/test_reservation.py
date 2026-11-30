@@ -1,10 +1,13 @@
+import pytest
+
 from reservation import Reservation
 
 
 def test_checking_in_before_paying_is_refused():
     maya = Reservation(1001, 'Maya Rodriguez')
 
-    maya.check_in()                         # called from the wrong status
+    with pytest.raises(ValueError):         # the call must be refused
+        maya.check_in()                     # called from the wrong status
 
     assert maya.status == 'reserved'        # the refusal changed nothing
 

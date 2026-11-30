@@ -6,8 +6,7 @@ def requires_status(status):        # the factory: takes the required status
     def decorator(method):          # the decorator the factory builds and returns
         def wrapper(self):          # closes over both status and method
             if self.status != status:
-                print(f'Reservation must be {status} in order to use {method.__name__}.')
-                return
+                raise ValueError(f'Reservation must be {status} in order to use {method.__name__}.')
             return method(self)
         return wrapper
     return decorator
@@ -37,11 +36,11 @@ class Reservation:
 
 
 maya = Reservation(1001, 'Maya Rodriguez')
-maya.check_in()          # Reservation must be paid in order to use check_in.
 maya.pay()
-maya.pay()               # Reservation must be reserved in order to use pay.
 maya.check_in()
 print(maya.status)       # checked_in
+# maya.pay()               # crashes on purpose
+# # ValueError: Reservation must be reserved in order to use pay.
 
 
 # # ---------- Check for understanding ----------
