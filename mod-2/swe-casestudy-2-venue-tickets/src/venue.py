@@ -1,8 +1,8 @@
 """The venue: the coordinator that owns every collection and enforces the venue's rules.
 
-The venue refuses in two ways:
-- An invalid value, such as a badly formed email address, raises a ValueError.
-- An invalid action, such as booking a sold-out event, prints why and returns None.
+The venue refuses an invalid value, such as a badly formed email address, and an
+invalid action, such as booking a sold-out event, in the same way: it raises a
+ValueError that says why. The menu catches the error and prints its message.
 """
 
 from reservation import Reservation
@@ -47,8 +47,7 @@ class Venue:
         # `in` compares with ==, which calls Event.__eq__, so an event built
         # again from the same name and date is found and refused
         if event in self._events:
-            print(f'{event.name} on {event.date} is already on the calendar.')
-            return None
+            raise ValueError(f'{event.name} on {event.date} is already on the calendar.')
         self._events.append(event)
         return event
 
@@ -56,8 +55,7 @@ class Venue:
         if not Venue.is_valid_email(attendee.email):
             raise ValueError(f'"{attendee.email}" is not a valid email address.')
         if attendee.email in self._attendees:
-            print(f'{attendee.email} is already registered.')
-            return None
+            raise ValueError(f'{attendee.email} is already registered.')
         self._attendees[attendee.email] = attendee
         return attendee
 
@@ -90,11 +88,9 @@ class Venue:
 
     def book(self, attendee, event, today):
         if event.date < today:
-            print(f'{event.name} has already happened.')
-            return None
+            raise ValueError(f'{event.name} has already happened.')
         if self.seats_left(event) == 0:
-            print(f'{event.name} is sold out.')
-            return None
+            raise ValueError(f'{event.name} is sold out.')
         reservation = Reservation(self._next_number, attendee, event)
         self._next_number += 1
         self._reservations.append(reservation)
@@ -103,8 +99,8 @@ class Venue:
     def refund(self, reservation, today):
         # The refund window is a venue rule that depends on today's date, so the
         # venue checks it before asking the reservation to change its status.
-        # The reservation's own guard then checks that it has been paid.
+        # The reservation's own guard then checks that it has been paid, and
+        # raises a ValueError if it has not.
         if not reservation.event.can_refund(today):
-            print(f'Refunds for {reservation.event.name} are closed.')
-            return
+            raise ValueError(f'Refunds for {reservation.event.name} are closed.')
         reservation.refund()

@@ -47,23 +47,21 @@ def test_adding_an_attendee_with_an_invalid_email_is_refused(venue):
     assert len(venue.attendees) == 2
 
 
-def test_adding_an_already_registered_email_is_refused(venue, capsys):
-    result = venue.add_attendee(Attendee('Maya R.', 'maya@example.com'))
+def test_adding_an_already_registered_email_is_refused(venue):
+    with pytest.raises(ValueError):
+        venue.add_attendee(Attendee('Maya R.', 'maya@example.com'))
 
-    assert result is None
     assert len(venue.attendees) == 2
-    assert capsys.readouterr().out == 'maya@example.com is already registered.\n'
 
 
-def test_adding_an_event_already_on_the_calendar_is_refused(venue, jazz, capsys):
+def test_adding_an_event_already_on_the_calendar_is_refused(venue, jazz):
     jazz_again = Concert('Friday Night Jazz', jazz.date, capacity=40, base_price=25,
                          performer='The Blue Notes')
 
-    result = venue.add_event(jazz_again)
+    with pytest.raises(ValueError):
+        venue.add_event(jazz_again)
 
-    assert result is None
     assert len(venue.events) == 4
-    assert capsys.readouterr().out == f'Friday Night Jazz on {jazz.date} is already on the calendar.\n'
 
 
 def test_booking_adds_a_reservation(venue, jordan, jazz, today):
@@ -73,22 +71,20 @@ def test_booking_adds_a_reservation(venue, jordan, jazz, today):
     assert venue.seats_left(jazz) == 38
 
 
-def test_booking_a_sold_out_event_is_refused_and_changes_nothing(venue, jordan, pottery, today, capsys):
+def test_booking_a_sold_out_event_is_refused_and_changes_nothing(venue, jordan, pottery, today):
     reservations_before = venue.reservations
 
-    result = venue.book(jordan, pottery, today)
+    with pytest.raises(ValueError):
+        venue.book(jordan, pottery, today)
 
-    assert result is None
     assert venue.reservations == reservations_before
-    assert capsys.readouterr().out == 'Intro to Pottery is sold out.\n'
 
 
-def test_booking_an_event_that_has_already_happened_is_refused(venue, jordan, coco, today, capsys):
-    result = venue.book(jordan, coco, today)
+def test_booking_an_event_that_has_already_happened_is_refused(venue, jordan, coco, today):
+    with pytest.raises(ValueError):
+        venue.book(jordan, coco, today)
 
-    assert result is None
     assert len(venue.reservations) == 4
-    assert capsys.readouterr().out == 'Movie Night: Coco has already happened.\n'
 
 
 def test_a_refund_inside_the_window_frees_the_seat(venue, maya, jazz, today):
@@ -101,25 +97,25 @@ def test_a_refund_inside_the_window_frees_the_seat(venue, maya, jazz, today):
     assert venue.seats_left(jazz) == 40
 
 
-def test_a_refund_after_the_window_closes_is_refused_and_changes_nothing(venue, maya, jazz, capsys):
+def test_a_refund_after_the_window_closes_is_refused_and_changes_nothing(venue, maya, jazz):
     reservation = venue.reservations_for(maya)[1]
     late = jazz.date - timedelta(days=3)
 
-    venue.refund(reservation, late)
+    with pytest.raises(ValueError):
+        venue.refund(reservation, late)
 
     assert reservation.status == 'paid'
     assert venue.seats_left(jazz) == 39
-    assert capsys.readouterr().out == 'Refunds for Friday Night Jazz are closed.\n'
 
 
-def test_refunding_an_unpaid_reservation_is_refused(venue, jordan, pottery, today, capsys):
+def test_refunding_an_unpaid_reservation_is_refused(venue, jordan, pottery, today):
     reservation = venue.reservations_for(jordan)[0]
     assert reservation.event == pottery
 
-    venue.refund(reservation, today)
+    with pytest.raises(ValueError):
+        venue.refund(reservation, today)
 
     assert reservation.status == 'reserved'
-    assert capsys.readouterr().out == f'Cannot refund: reservation #{reservation.number} is reserved.\n'
 
 
 def test_reservations_for_returns_only_that_attendees_reservations(venue, maya, jordan):
@@ -127,11 +123,11 @@ def test_reservations_for_returns_only_that_attendees_reservations(venue, maya, 
     assert len(venue.reservations_for(jordan)) == 2
 
 
-def test_a_screening_is_never_refunded(venue, jordan, spirited_away, today, capsys):
+def test_a_screening_is_never_refunded(venue, jordan, spirited_away, today):
     reservation = venue.reservations_for(jordan)[1]
     assert reservation.event == spirited_away
 
-    venue.refund(reservation, today)
+    with pytest.raises(ValueError):
+        venue.refund(reservation, today)
 
     assert reservation.status == 'paid'
-    assert capsys.readouterr().out == 'Refunds for Movie Night: Spirited Away are closed.\n'

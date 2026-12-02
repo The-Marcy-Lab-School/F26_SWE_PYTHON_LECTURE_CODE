@@ -8,7 +8,7 @@ from attendee import Attendee
 
 def print_events(venue, events):
     # The same loop works for concerts, workshops, and screenings, because every
-    # kind of event answers ticket_price(). The loop never checks which kind it has.
+    # ticket_price() can be called on every kind of event. The loop never checks which kind it has.
     for i, event in enumerate(events, start=1):
         day = event.date.strftime('%a %b %d')
         print(f'{i}. {event.name}, {day}: ${event.ticket_price()}, '
@@ -64,8 +64,7 @@ def register(venue):
     except ValueError as error:
         print(error)
         return
-    if attendee is not None:
-        print(f'Welcome, {attendee.name}!')
+    print(f'Welcome, {attendee.name}!')
 
 
 def book_ticket(venue, today):
@@ -75,19 +74,26 @@ def book_ticket(venue, today):
     event = choose_event(venue, today)
     if event is None:
         return
-    reservation = venue.book(attendee, event, today)
-    if reservation is not None:
-        print(f'Booked! Pay for reservation #{reservation.number} to confirm it.')
+    try:
+        reservation = venue.book(attendee, event, today)
+    except ValueError as error:
+        print(error)
+        return
+    print(f'Booked! Pay for reservation #{reservation.number} to confirm it.')
 
 
-# pay(), check_in(), and refund() each print the reservation afterwards, whether
-# or not the action was refused, so the user always sees its current status.
+# pay(), check_in(), and refund() each print why a refused action was refused,
+# and then print the reservation whether or not the action was refused, so the
+# user always sees its current status.
 
 def pay(venue):
     reservation = choose_reservation(venue)
     if reservation is None:
         return
-    reservation.pay()
+    try:
+        reservation.pay()
+    except ValueError as error:
+        print(error)
     print(describe(reservation))
 
 
@@ -95,7 +101,10 @@ def check_in(venue):
     reservation = choose_reservation(venue)
     if reservation is None:
         return
-    reservation.check_in()
+    try:
+        reservation.check_in()
+    except ValueError as error:
+        print(error)
     print(describe(reservation))
 
 
@@ -103,7 +112,10 @@ def refund(venue, today):
     reservation = choose_reservation(venue)
     if reservation is None:
         return
-    venue.refund(reservation, today)
+    try:
+        venue.refund(reservation, today)
+    except ValueError as error:
+        print(error)
     print(describe(reservation))
 
 

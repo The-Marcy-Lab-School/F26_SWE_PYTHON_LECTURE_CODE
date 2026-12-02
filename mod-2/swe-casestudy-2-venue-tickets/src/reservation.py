@@ -8,14 +8,13 @@ A reservation moves through these statuses:
 
 # Each decorator below guards a method that may only run from one status.
 # The wrapper replaces the method, so calling reservation.check_in() runs the
-# wrapper first. If the status is wrong, the wrapper prints why and returns
-# before the original method can run.
+# wrapper first. If the status is wrong, the wrapper raises a ValueError that
+# says why, so the original method never runs.
 
 def requires_reserved(method):
     def wrapper(self):
         if self.status != 'reserved':
-            print(f'Cannot {method.__name__}: reservation #{self.number} is {self.status}.')
-            return
+            raise ValueError(f'Reservation must be reserved in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
@@ -23,8 +22,7 @@ def requires_reserved(method):
 def requires_paid(method):
     def wrapper(self):
         if self.status != 'paid':
-            print(f'Cannot {method.__name__}: reservation #{self.number} is {self.status}.')
-            return
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)
     return wrapper
 

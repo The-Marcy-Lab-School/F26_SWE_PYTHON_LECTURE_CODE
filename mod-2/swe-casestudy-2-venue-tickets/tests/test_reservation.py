@@ -32,23 +32,23 @@ def test_paying_moves_a_reservation_to_paid(venue, jordan, jazz, today):
     assert reservation.status == 'paid'
 
 
-def test_checking_in_before_paying_is_refused(venue, jordan, jazz, today, capsys):
+def test_checking_in_before_paying_is_refused(venue, jordan, jazz, today):
     reservation = venue.book(jordan, jazz, today)
 
-    reservation.check_in()
+    with pytest.raises(ValueError):
+        reservation.check_in()
 
     assert reservation.status == 'reserved'
-    assert capsys.readouterr().out == f'Cannot check_in: reservation #{reservation.number} is reserved.\n'
 
 
-def test_paying_twice_is_refused(venue, jordan, jazz, today, capsys):
+def test_paying_twice_is_refused(venue, jordan, jazz, today):
     reservation = venue.book(jordan, jazz, today)
     reservation.pay()
 
-    reservation.pay()
+    with pytest.raises(ValueError):
+        reservation.pay()
 
     assert reservation.status == 'paid'
-    assert capsys.readouterr().out == f'Cannot pay: reservation #{reservation.number} is paid.\n'
 
 
 def test_the_status_cannot_be_assigned_directly(venue, jordan, jazz, today):
