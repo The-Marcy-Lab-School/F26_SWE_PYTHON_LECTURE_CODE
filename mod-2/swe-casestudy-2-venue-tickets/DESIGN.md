@@ -6,75 +6,87 @@ Riverside Community Hall sells tickets for its concerts, workshops, and movie ni
 
 ## 2. UML class diagram
 
-`+` marks a public attribute or method and `-` marks a non-public one (one whose name begins with `_`).
+`+` marks a public attribute or method and `-` marks a non-public one (one whose name begins with `_`). An underlined method is a static method. Each arrow with a hollow triangle points from a kind of event to the class it inherits from.
 
-```
-Venue
-------------------------------------------------------------
-+ name
-- _events             list of Event
-- _attendees          dictionary of email -> Attendee
-- _reservations       list of Reservation
-- _next_number        the number the next reservation will get
-------------------------------------------------------------
-+ events, attendees, reservations    (read-only copies)
-+ is_valid_email(email)              (static method)
-+ add_event(event)
-+ add_attendee(attendee)
-+ find_attendee(email)
-+ find_events(matches)
-+ upcoming_events(today)
-+ seats_left(event)
-+ find_reservation(number)
-+ reservations_for(attendee)
-+ book(attendee, event, today)
-+ refund(reservation, today)
+```mermaid
+classDiagram
+    class Venue {
+        +name
+        -list~Event~ _events
+        -dict _attendees
+        -list~Reservation~ _reservations
+        -_next_number
+        +events
+        +attendees
+        +reservations
+        +is_valid_email(email)$
+        +add_event(event)
+        +add_attendee(attendee)
+        +find_attendee(email)
+        +find_events(matches)
+        +upcoming_events(today)
+        +seats_left(event)
+        +find_reservation(number)
+        +reservations_for(attendee)
+        +book(attendee, event, today)
+        +refund(reservation, today)
+    }
+    note for Venue "_attendees maps each email to its Attendee.\nevents, attendees, and reservations are\nread-only properties that return copies.\n_next_number is the number the next\nreservation will get."
 
+    class Event {
+        +name
+        +date
+        -_capacity
+        -_base_price
+        +ticket_price()
+        +can_refund(today)
+    }
+    note for Event "_capacity and _base_price are read and\nchanged through the capacity and\nbase_price properties."
 
-Event
-------------------------------------------------------------
-+ name
-+ date
-- _capacity           read and changed through capacity
-- _base_price         read and changed through base_price
-------------------------------------------------------------
-+ ticket_price()
-+ can_refund(today)
-        ^
-        | is an Event
-        |
-        +-- Concert     + performer       + ticket_price()   + can_refund(today)
-        +-- Workshop    + materials_fee   + ticket_price()   + can_refund(today)
-        +-- Screening                                        + can_refund(today)
+    class Concert {
+        +performer
+        +ticket_price()
+        +can_refund(today)
+    }
 
+    class Workshop {
+        +materials_fee
+        +ticket_price()
+        +can_refund(today)
+    }
 
-Reservation
-------------------------------------------------------------
-+ number
-+ attendee
-+ event
-+ price
-- _status             read through status, changed only by the methods below
-------------------------------------------------------------
-+ is_active()
-+ pay()               requires reserved
-+ check_in()          requires paid
-+ refund()            requires paid
+    class Screening {
+        +can_refund(today)
+    }
 
+    class Reservation {
+        +number
+        +attendee
+        +event
+        +price
+        -_status
+        +is_active()
+        +pay()
+        +check_in()
+        +refund()
+    }
+    note for Reservation "_status is read through the status property\nand changed only by pay() (requires reserved),\ncheck_in() (requires paid), and\nrefund() (requires paid)."
 
-Attendee  (dataclass)
-------------------------------------------------------------
-+ name
-+ email
+    class Attendee {
+        <<dataclass>>
+        +name
+        +email
+    }
 
+    Event <|-- Concert
+    Event <|-- Workshop
+    Event <|-- Screening
 
-Relationships
-
-Venue ------holds many-----> Event
-Venue ------holds many-----> Attendee
-Venue ------holds many-----> Reservation
-Reservation --refers to one--> Attendee
-Reservation --refers to one--> Event
+    Venue "1" --> "*" Event : holds many
+    Venue "1" --> "*" Attendee : holds many
+    Venue "1" --> "*" Reservation : holds many
+    Reservation --> "1" Attendee : refers to one
+    Reservation --> "1" Event : refers to one
 ```
 
 ## 3. What each class owns
