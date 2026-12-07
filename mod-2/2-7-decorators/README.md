@@ -21,7 +21,7 @@ Two of the lesson's checks use the case study repository, `swe-casestudy-2-venue
 
 Each numbered file runs as it is. Below the first part, the file is divided into sections named after the lesson's headings. In each section, the definitions and other lines that print nothing are already uncommented, so they run without changing the file's output. The lines that print are commented out. As the lesson goes on, uncomment one section's printing lines at a time and run the file again. In VS Code, select only the commented lines of that section and press `Command+/` (`Ctrl+/` on Windows). A selection that includes an uncommented line comments every line instead, so leave the uncommented lines out of the selection. The explanations and expected output are commented twice, so they stay comments while the code becomes runnable.
 
-Some sections ask you to predict the output before you run them, so read the comment at the top of each section first. One line ends in an error on purpose, and it ends with `# crashes on purpose`. To see the error, uncomment that line, run the file, and then comment the line out again.
+Some sections ask you to predict the output before you run them, so read the comment at the top of each section first. A refused action raises a `ValueError`, and an error stops the file, so every line that raises one on purpose stays commented out and ends with `# crashes on purpose`. The error it raises is written on the line below it. To see the error, uncomment that one line, run the file, and then comment the line out again.
 
 ## Challenge: Keep the Return Value
 
@@ -29,7 +29,7 @@ The challenge section of `02_wrapping_a_function.py` wraps a function that retur
 
 ## Challenge: `@requires_reserved`
 
-`03_a_decorator_that_refuses.py` has a `requires_reserved` decorator near the top that returns the method unchanged, so the file runs before you start. Finish the decorator so that it refuses a call unless the reservation is reserved. Then put `@requires_reserved` above `pay()` and delete the guard clause inside `pay()`, so that `pay()` contains only the line that changes the status. The challenge section's lines print the same output before and after your change, because the hand-written guard clause refuses the second payment until you replace it with the decorator.
+`03_a_decorator_that_refuses.py` has a `requires_reserved` decorator near the top that returns the method unchanged, so the file runs before you start. Finish the decorator so that it refuses a call unless the reservation is reserved. Then put `@requires_reserved` above `pay()` and delete the guard clause inside `pay()`, so that `pay()` contains only the line that changes the status. The challenge section's lines show the same output before and after your change, because the hand-written guard clause refuses the second payment until you replace it with the decorator.
 
 ## Testing a Status Guard
 
@@ -40,4 +40,4 @@ cd guard-practice
 pytest
 ```
 
-Both tests pass. Then, for the lesson's "Predict, then run", delete the `@requires_paid` line above `check_in()` in `src/reservation.py`, and run `pytest` again. Only `test_checking_in_before_paying_is_refused` fails, with `AssertionError: assert 'checked_in' == 'reserved'`. Put the line back afterwards.
+Both tests pass. Then, for the lesson's "Predict, then run", delete the `@requires_paid` line above `check_in()` in `src/reservation.py`, and run `pytest` again. Only `test_checking_in_before_paying_is_refused` fails, with `Failed: DID NOT RAISE ValueError`. Put the line back afterwards.

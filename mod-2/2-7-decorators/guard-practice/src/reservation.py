@@ -1,8 +1,7 @@
 def requires_reserved(method):
     def wrapper(self):
         if self.status != 'reserved':
-            print(f'Reservation must be reserved in order to use {method.__name__}.')
-            return
+            raise ValueError(f'Reservation must be reserved in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
@@ -10,8 +9,7 @@ def requires_reserved(method):
 def requires_paid(method):
     def wrapper(self):
         if self.status != 'paid':
-            print(f'Reservation must be paid in order to use {method.__name__}.')
-            return
+            raise ValueError(f'Reservation must be paid in order to use {method.__name__}.')
         return method(self)
     return wrapper
 
